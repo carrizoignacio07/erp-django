@@ -1,0 +1,5 @@
+{
+  "editor.formatOnSave": false,
+  "prettier.tabWidth": 2,
+  "prettier.printWidth": 100
+}
