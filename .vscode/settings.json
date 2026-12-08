@@ -1,5 +1,6 @@
 {
   "editor.formatOnSave": false,
-  "prettier.tabWidth": 2,
-  "prettier.printWidth": 100
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  // "prettier.tabWidth": 2,
+  // "prettier.printWidth": 100
 }
