@@ -12,14 +12,14 @@
         {{ form.non_field_errors }}
         {% for field in form %}
         <div>
-            <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+            <label for="{{ field.id_for_label }}" class="block text-md font-medium text-gray-700 mb-1">{{ field.label }}</label>
             {{ field }}
-            {% for error in field.errors %}<p class="text-sm text-red-600 mt-1">{{ error }}</p>{% endfor %}
+            {% for error in field.errors %}<p class="text-md text-red-600 mt-1">{{ error }}</p>{% endfor %}
         </div>
         {% endfor %}
         <div class="flex justify-end gap-3">
             <a href="{% url 'materials:materials_list' %}" class="bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-lg">Cancel</a>
-            <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg">{% if material %}Save changes{% else %}Create{% endif %}</button>
+            <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg cursor-pointer">{% if material %}Save changes{% else %}Create{% endif %}</button>
         </div>
     </form>
 </div>

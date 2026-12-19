@@ -1,68 +1,52 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}ERP System{% endblock %}</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style type="text/tailwindcss">
-    </style>
 </head>
-
 <body class="bg-gray-100 font-sans">
     <nav class="bg-[#233b6e] text-white shadow-md">
-        <div
-            class="container mx-auto px-4 py-4 flex flex-col md_flex-row justify-between items-center space-y-4 md:space-y-8">
-            <a href="{% url 'dashboard' %}" class="text-2xl font-bold rounded-1g px-2 py-1 transition-all
-                hover:bg-white/10">
-                <h2>Django ERM</h2>
+        <div class="container mx-auto flex items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
+            <a href="{% url 'dashboard' %}" class="shrink-0 rounded-md px-1 py-1 text-base font-bold hover:bg-white/10 sm:px-2 sm:text-xl">
+                Django ERP
             </a>
-            <div class="relative w-full md:w-1/2">
-                <input type="text" id="transaction-input"
-                    class="w-full bg-white/20 text-white rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-white/50 placeholder-gray-300">
+            <div class="min-w-0 max-w-xs flex-1">
+                <label for="transaction-input" class="sr-only">Search transactions</label>
+                <input type="text" id="transaction-input" placeholder="Search"
+                    class="block w-full rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-sm text-white placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-white/50">
             </div>
-            <div class="flex items-center space-x-6">
-                <div id="nav-links-desktop" class="hidden md:flex space-x-6"></div>
+            <div class="ml-auto flex shrink-0 items-center gap-1">
+                <div id="nav-links-desktop" class="hidden items-center gap-3 md:flex"></div>
                 <div class="relative">
-                    <button id="user-menu-button"
-                        class="flex items-center space-x-2 text-1g font-medium transition-all hover:bg-white/10 p-2 rounded-1g">
-                        <span>{{ user.first_name|default:user.username }}</span>
+                    <button type="button" id="user-menu-button" aria-expanded="false" aria-controls="user-menu-dropdown"
+                        class="max-w-24 truncate rounded-md px-2 py-1.5 text-sm font-medium hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50 sm:max-w-48">
+                        {{ user.first_name|default:user.username }}
                     </button>
                     <div id="user-menu-dropdown"
-                        class="user-dropdown-menu absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg py-1 z-50"
-                        hidden>
-                        <a href="#perfil" class="flex items-center px-4 py-2 hover:bg-gray-200">
-                            <span class="ml-2">Profile</span>
-                        </a>
-                        <a href="{% url 'logout' %}" class="flex items-center px-4 py-2 hover:bg-gray-200">
-                            <span class="ml-2">Logout</span>
-                        </a>
+                        class="hidden absolute right-0 z-50 mt-2 w-40 rounded-md bg-white py-1 text-gray-800 shadow-lg">
+                        <a href="#perfil" class="block px-4 py-2 text-sm hover:bg-gray-100">Profile</a>
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">Logout</a>
                     </div>
                 </div>
-            </div>
-            <div class="hamburger-menu space-y-2 md:hidden cursor-pointer" id="hamburger-btn">
-                <span></span>
-                <span></span>
-                <span></span>
+                <button type="button" id="hamburger-btn" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-menu"
+                    class="rounded-md p-2 hover:bg-white/10 md:hidden">
+                    <span class="mb-1 block h-0.5 w-5 bg-white"></span>
+                    <span class="mb-1 block h-0.5 w-5 bg-white"></span>
+                    <span class="block h-0.5 w-5 bg-white"></span>
+                </button>
             </div>
         </div>
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-[#233b6e] pb-4 px-4 text-center transition-all duration-300 ease-in-out">
-            <div id="nav-links-mobile" class="flex flex-col">
-
-            </div>
-            <div class="border-t border-gray-600 mt-4 pt-4">
-                <a href="{% url 'logout' %}" class="block py-2 text-lg font-medium transition-all hover:text-gray-300">Logout</a>
-            </div>
+        <div id="mobile-menu" class="hidden px-4 pb-2 md:hidden">
+            <div id="nav-links-mobile" class="flex flex-col"></div>
+            <a href="{% url 'logout' %}" class="block py-2 text-sm hover:text-gray-300">Logout</a>
         </div>
     </nav>
     <main class="container mx-auto px-4 py-3">
-        {% block content %}
-        {% endblock %}
+        {% block content %}{% endblock %}
     </main>
     <script src="{% static 'js/main.js' %}"></script>
 </body>
-
 </html>

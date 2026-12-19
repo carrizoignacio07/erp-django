@@ -2,13 +2,15 @@ import csv
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import IntegrityError
 from django.db.models import Max
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from core.csv_import import import_csv
 from users.models import UserRole
 
-from .forms import SupplierForm
+from .forms import CsvUploadForm, SupplierForm
 from .models import Supplier
 
 
@@ -76,7 +78,7 @@ def supplier_create(request):
     if permission < 2:
         return redirect("suppliers:supplier_list" if permission else "dashboard")
 
-    form = SupplierForm(request.POST or None)
+    form = SupplierForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         supplier = form.save(commit=False)
         supplier.created_by = request.user
@@ -92,7 +94,7 @@ def supplier_edit(request, pk):
         return redirect("suppliers:supplier_list" if permission else "dashboard")
 
     supplier = get_object_or_404(Supplier, pk=pk)
-    form = SupplierForm(request.POST or None, instance=supplier)
+    form = SupplierForm(request.POST if request.method == "POST" else None, instance=supplier)
     if request.method == "POST" and form.is_valid():
         form.save()
         return redirect("suppliers:supplier_list")
@@ -113,3 +115,31 @@ def supplier_delete(request, pk):
 
     get_object_or_404(Supplier, pk=pk).delete()
     return redirect("suppliers:supplier_list")
+
+
+@login_required
+def supplier_bulk_create(request):
+    permission = _supplier_permission(request.user)
+    if permission < 2:
+        return redirect("suppliers:supplier_list" if permission else "dashboard")
+
+    form = CsvUploadForm(request.POST if request.method == "POST" else None, request.FILES)
+    if request.method == "POST" and form.is_valid():
+        try:
+            report = import_csv(form.cleaned_data["csv_file"], SupplierForm, request.user, "id_supplier")
+        except (ValueError, csv.Error) as error:
+            form.add_error("csv_file", str(error))
+        except IntegrityError:
+            form.add_error("csv_file", "The records could not be saved because an ID already exists. Please check the file and try again.")
+        else:
+            return render(request, "suppliers/supplier_bulk_upload.html", {"form": form, **report})
+    return render(request, "suppliers/supplier_bulk_upload.html", {"form": form})
+
+
+@login_required
+def download_template_suppliers(request):
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="supplier_template.csv"'
+    writer = csv.writer(response)
+    writer.writerow(SupplierForm.base_fields.keys())
+    return response
