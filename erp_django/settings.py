@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-rebf0ly!+1+y*x75t%rp7!s34t4c#*g8ecjw&$=t_kmanz)68@
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["https://erp-django-indol.vercel.app"]
 
 
 # Application definition
