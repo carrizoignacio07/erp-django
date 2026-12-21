@@ -1,3 +1,12 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import MaterialType, Unit
+
+
+@admin.register(Unit)
+class UnitMeasureAdmin(admin.ModelAdmin):
+    list_display = ('name',)
+
+@admin.register(MaterialType)
+class MaterialTypeAdmin(admin.ModelAdmin):
+    list_display = ('name',)
