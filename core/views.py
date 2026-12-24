@@ -1,7 +1,9 @@
 
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
 from users.models import UserRole
+
 
 @login_required
 def dashboard_view(request):

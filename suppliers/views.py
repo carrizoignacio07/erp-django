@@ -4,14 +4,14 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.db.models import Max
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.csv_import import import_csv
 from users.models import UserRole
 
 from .forms import CsvUploadForm, SupplierForm
-from .models import Supplier
+from .models import Country, Supplier
 
 
 def _supplier_permission(user):
@@ -27,15 +27,19 @@ def supplier_list(request):
     if permission == 0:
         return redirect("dashboard")
 
-    suppliers = Supplier.objects.select_related("created_by").all()
+    suppliers = Supplier.objects.select_related(
+        "country", "state_province", "created_by"
+    ).all()
     for parameter, field in (
         ("id_supplier", "id_supplier__icontains"),
         ("name", "name__icontains"),
-        ("country", "country__icontains"),
     ):
         value = request.GET.get(parameter)
         if value:
             suppliers = suppliers.filter(**{field: value})
+    country_code = request.GET.get("country")
+    if country_code:
+        suppliers = suppliers.filter(country_id=country_code)
     status = request.GET.get("status")
     if status:
         suppliers = suppliers.filter(status=status)
@@ -55,7 +59,9 @@ def supplier_list(request):
         for supplier in suppliers:
             writer.writerow([
                 supplier.id_supplier, supplier.legal_name, supplier.name, supplier.tax_id,
-                supplier.country, supplier.state_province, supplier.city, supplier.address,
+                supplier.country.name if supplier.country else "",
+                supplier.state_province.name if supplier.state_province else "",
+                supplier.city, supplier.address,
                 supplier.zip_code, supplier.phone, supplier.email, supplier.contact_name,
                 supplier.contact_role, supplier.category, supplier.payment_terms,
                 supplier.currency, supplier.payment_method, supplier.bank_account,
@@ -68,7 +74,11 @@ def supplier_list(request):
     return render(
         request,
         "suppliers/suppliers_list.html",
-        {"page_obj": page_obj, "permissions_suppliers": permission},
+        {
+            "page_obj": page_obj,
+            "permissions_suppliers": permission,
+            "countries": Country.objects.all(),
+        },
     )
 
 
@@ -115,6 +125,29 @@ def supplier_delete(request, pk):
 
     get_object_or_404(Supplier, pk=pk).delete()
     return redirect("suppliers:supplier_list")
+
+
+@login_required
+def regions_by_country(request):
+    if _supplier_permission(request.user) == 0:
+        return JsonResponse({"regions": []}, status=403)
+
+    country_code = request.GET.get("country")
+    regions = []
+    if country_code:
+        regions = list(
+            Country.objects.filter(pk=country_code)
+            .order_by("regions__name")
+            .values_list("regions__id", "regions__name", "regions__code")
+        )
+
+    return JsonResponse({
+        "regions": [
+            {"id": region_id, "name": name, "code": code}
+            for region_id, name, code in regions
+            if region_id is not None
+        ]
+    })
 
 
 @login_required

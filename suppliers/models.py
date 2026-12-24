@@ -2,14 +2,64 @@ from django.conf import settings
 from django.db import models
 
 
-# Create your models here.
+class Country(models.Model):
+    code = models.CharField(max_length=2, primary_key=True, verbose_name="ISO code")
+    name = models.CharField(max_length=100, unique=True, verbose_name="Country")
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Country"
+        verbose_name_plural = "Countries"
+
+    def __str__(self):
+        return self.name
+
+
+class Region(models.Model):
+    country = models.ForeignKey(
+        Country, on_delete=models.CASCADE, related_name="regions"
+    )
+    code = models.CharField(max_length=10, blank=True, verbose_name="Region code")
+    name = models.CharField(max_length=100, verbose_name="State/Province")
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["country", "name"], name="unique_region_name_per_country"
+            ),
+            models.UniqueConstraint(
+                fields=["country", "code"],
+                condition=~models.Q(code=""),
+                name="unique_region_code_per_country",
+            ),
+        ]
+        verbose_name = "State/Province"
+        verbose_name_plural = "States/Provinces"
+
+    def __str__(self):
+        return f"{self.name}, {self.country.name}"
+
+
 class Supplier(models.Model):
     id_supplier = models.CharField(max_length=50, unique=True, verbose_name="Supplier ID")
-    legal_name = models.CharField(max_length=100, blank=True,verbose_name="Legal Name")
+    legal_name = models.CharField(max_length=100, blank=True, verbose_name="Legal Name")
     name = models.CharField(max_length=100, verbose_name="Name")
-    tax_id = models.CharField(max_length= 30, verbose_name="Tax ID")
-    country = models.CharField(max_length=60, verbose_name="Country")
-    state_province = models.CharField(max_length=60, verbose_name="State/Province")
+    tax_id = models.CharField(max_length=30, verbose_name="Tax ID")
+    country = models.ForeignKey(
+        Country,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        verbose_name="Country",
+    )
+    state_province = models.ForeignKey(
+        Region,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        verbose_name="State/Province",
+    )
     city = models.CharField(max_length=108, verbose_name="City")
     address = models.CharField(max_length=150, verbose_name="Address")
     zip_code = models.IntegerField(verbose_name="zip Code")

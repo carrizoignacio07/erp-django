@@ -6,7 +6,14 @@ from .models import Material
 class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
-        fields = ["id_material", "name", "description"]
+        fields = [
+            "id_material",
+            "name",
+            "description",
+            "unit",
+            "material_type",
+            "status",
+        ]
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):

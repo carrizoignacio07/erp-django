@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-rebf0ly!+1+y*x75t%rp7!s34t4c#*g8ecjw&$=t_kmanz)68@
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["https://erp-django-indol.vercel.app"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "erp-django-indol.vercel.app"]
 
 
 # Application definition
@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "core",
     "materials",
     "suppliers",
+    "customers",
 ]
 
 MIDDLEWARE = [
@@ -105,9 +106,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = "users.User"
 
-LOGIN_URL = "/login/"
-LOGIN_REDIRECT_URL = "/dashboard/"
-LOGOUT_REDIRECT_URL = "/login/"
+LOGIN_URL = "/users/login"
+LOGIN_REDIRECT_URL = "/users/dashboard"
+LOGOUT_REDIRECT_URL = "/users/login"
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

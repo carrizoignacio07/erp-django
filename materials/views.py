@@ -8,10 +8,11 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.csv_import import import_csv
+from core.models import Status
 from users.models import UserRole
 
 from .forms import CsvUploadForm, MaterialForm
-from .models import Material
+from .models import Material, MaterialType, Unit
 
 
 def _material_permission(user):
@@ -27,19 +28,29 @@ def material_list(request):
     if permission == 0:
         return redirect("dashboard")
 
-    materials = Material.objects.select_related("created_by").all()
-    for parameter, field in (
-        ("id_material", "id_material__icontains"),
-        ("name", "name__icontains"),
-        ("material_type", "material_type__icontains"),
-    ):
-        value = request.GET.get(parameter)
-        if value:
-            materials = materials.filter(**{field: value})
-
+    materials_list = Material.objects.select_related(
+        "unit", "material_type", "status", "created_by"
+    )
+    id_material = request.GET.get("id_material")
+    name = request.GET.get("name")
+    material_type_id = request.GET.get("material_type")
     status = request.GET.get("status")
+
+    if id_material:
+        materials_list = materials_list.filter(id_material__icontains=id_material)
+    if name:
+        materials_list = materials_list.filter(name__icontains=name)
+    if material_type_id:
+        if material_type_id.isdigit():
+            materials_list = materials_list.filter(material_type_id=material_type_id)
+        else:
+            materials_list = materials_list.none()
+
     if status:
-        materials = materials.filter(status=status)
+        if status.isdigit():
+            materials_list = materials_list.filter(status_id=status)
+        else:
+            materials_list = materials_list.none()
 
     if request.GET.get("export") == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
@@ -50,7 +61,7 @@ def material_list(request):
             "ID Material", "Name", "Description", "Unit", "Type", "Status",
             "Created By", "Created At", "Updated At",
         ])
-        for material in materials:
+        for material in materials_list:
             writer.writerow([
                 material.id_material, material.name, material.description, material.unit,
                 material.material_type, material.status,
@@ -59,12 +70,17 @@ def material_list(request):
             ])
         return response
 
-    page_obj = Paginator(materials, 10).get_page(request.GET.get("page"))
-    return render(
-        request,
-        "materials/materials_list.html",
-        {"page_obj": page_obj, "permissions_materials": permission},
-    )
+    paginator = Paginator(materials_list, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    context = {
+        "page_obj": page_obj,
+        "permissions_materials": permission,
+        "all_statuses": Status.objects.all().order_by("name"),
+        "all_material_types": MaterialType.objects.all().order_by("name"),
+        "all_units": Unit.objects.all().order_by("name"),
+    }
+    return render(request, "materials/materials_list.html", context)
 
 
 @login_required

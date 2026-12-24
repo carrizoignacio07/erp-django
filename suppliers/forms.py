@@ -1,9 +1,49 @@
 from django import forms
+from django.urls import reverse_lazy
 
-from .models import Supplier
+from .models import Country, Region, Supplier
+
+
+class CountryChoiceField(forms.ModelChoiceField):
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        try:
+            return super().to_python(value)
+        except forms.ValidationError:
+            return self.queryset.filter(name__iexact=value).first() or self.invalid_choice(value)
+
+    def invalid_choice(self, value):
+        raise forms.ValidationError(
+            self.error_messages["invalid_choice"],
+            code="invalid_choice",
+            params={"value": value},
+        )
+
+
+class RegionChoiceField(forms.ModelChoiceField):
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        try:
+            return super().to_python(value)
+        except forms.ValidationError:
+            return self.queryset.filter(code__iexact=value).first() or self.queryset.filter(
+                name__iexact=value
+            ).first() or self.invalid_choice(value)
+
+    def invalid_choice(self, value):
+        raise forms.ValidationError(
+            self.error_messages["invalid_choice"],
+            code="invalid_choice",
+            params={"value": value},
+        )
 
 
 class SupplierForm(forms.ModelForm):
+    country = CountryChoiceField(queryset=Country.objects.none())
+    state_province = RegionChoiceField(queryset=Region.objects.none())
+
     class Meta:
         model = Supplier
         fields = [
@@ -21,10 +61,37 @@ class SupplierForm(forms.ModelForm):
                 "text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 "
                 "focus:ring-indigo-200"
             )
+        self.fields["country"].queryset = Country.objects.all()
+        self.fields["country"].empty_label = "Select a country"
+        self.fields["country"].widget.attrs["data-regions-url"] = reverse_lazy(
+            "suppliers:regions_by_country"
+        )
+        self.fields["state_province"].empty_label = "Select a country first"
+        self.fields["state_province"].required = False
+
+        country_value = None
+        if self.is_bound:
+            country_value = self.data.get(self.add_prefix("country"))
+        elif self.instance and self.instance.pk:
+            country_value = self.instance.country_id
+
+        if country_value:
+            country = Country.objects.filter(pk=country_value).first()
+            if country is None:
+                country = Country.objects.filter(name__iexact=country_value).first()
+            if country:
+                regions = country.regions.all()
+                self.fields["state_province"].queryset = regions
+                self.fields["state_province"].required = regions.exists()
+                if not self.fields["state_province"].required:
+                    self.fields["state_province"].empty_label = "No states/provinces available"
+
 
 
 class CsvUploadForm(forms.Form):
     csv_file = forms.FileField(
         label="Supplier CSV File",
-        help_text="The file must contain headers that match the model fields.",
+        help_text=(
+            "Country and state/province columns can contain their names or catalog codes."
+        ),
     )
