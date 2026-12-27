@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     "materials",
     "suppliers",
     "customers",
+    "inventory",
+    "accounting",
+    "purchases",
 ]
 
 MIDDLEWARE = [
