@@ -1,0 +1,129 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow">
+    <h1 class="mb-6 text-2xl font-semibold">{{ title }}</h1>
+    <form id="purchase-order-form" class="space-y-5">
+        {% csrf_token %}
+        <div>
+            <label for="supplier" class="mb-1 block font-medium">Supplier</label>
+            <select id="supplier" required class="w-full rounded border p-2">
+                <option value="">Select a supplier</option>
+                {% for supplier in suppliers %}
+                    <option value="{{ supplier.id_supplier }}">{{ supplier.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="delivery-date" class="mb-1 block font-medium">Estimated delivery date</label>
+            <input id="delivery-date" type="date" required class="rounded border p-2">
+        </div>
+
+        <div>
+            <div class="mb-2 flex items-center justify-between">
+                <h2 class="text-lg font-medium">Items</h2>
+                <button id="add-line" type="button" class="rounded bg-slate-200 px-3 py-2">Add item</button>
+            </div>
+            <div id="lines" class="space-y-3"></div>
+        </div>
+        <p id="form-message" role="status" class="text-sm"></p>
+        <button type="submit" class="rounded bg-blue-700 px-4 py-2 font-medium text-white">Create purchase order</button>
+    </form>
+</section>
+
+<template id="line-template">
+    <fieldset class="grid gap-3 rounded border p-3 sm:grid-cols-2">
+        <legend class="px-1">Item <span class="line-number"></span></legend>
+        <label class="block text-sm">Material
+            <select class="material w-full rounded border p-2" required>
+                <option value="">Select a material</option>
+                {% for material in materials %}<option value="{{ material.id_material }}">{{ material.name }} ({{ material.id_material }})</option>{% endfor %}
+            </select>
+        </label>
+        <label class="block text-sm">Unit
+            <select class="unit w-full rounded border p-2" required>
+                <option value="">Select a unit</option>
+                {% for unit in units %}<option value="{{ unit.symbol }}">{{ unit.name }} ({{ unit.symbol }})</option>{% endfor %}
+            </select>
+        </label>
+        <label class="block text-sm">Quantity
+            <input class="quantity w-full rounded border p-2" type="number" min="0.001" step="0.001" required>
+        </label>
+        <label class="block text-sm">Unit price
+            <input class="price w-full rounded border p-2" type="number" min="0" step="0.01" required>
+        </label>
+        <label class="block text-sm">Currency
+            <select class="currency w-full rounded border p-2" required>
+                <option value="">Select a currency</option>
+                {% for currency in currencies %}<option value="{{ currency.code }}">{{ currency.code }} — {{ currency.name }}</option>{% endfor %}
+            </select>
+        </label>
+        <button type="button" class="remove-line justify-self-start rounded bg-red-100 px-3 py-2 text-red-800">Remove item</button>
+    </fieldset>
+</template>
+
+<script>
+    const lines = document.getElementById("lines");
+    const lineTemplate = document.getElementById("line-template");
+    const message = document.getElementById("form-message");
+
+    function addLine() {
+        const fragment = lineTemplate.content.cloneNode(true);
+        lines.appendChild(fragment);
+        updateLineNumbers();
+    }
+
+    function updateLineNumbers() {
+        lines.querySelectorAll("fieldset").forEach((line, index) => {
+            line.querySelector(".line-number").textContent = index + 1;
+        });
+    }
+
+    document.getElementById("add-line").addEventListener("click", addLine);
+    lines.addEventListener("click", (event) => {
+        if (event.target.closest(".remove-line")) {
+            event.target.closest("fieldset").remove();
+            updateLineNumbers();
+        }
+    });
+    document.getElementById("purchase-order-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const lineItems = [...lines.querySelectorAll("fieldset")].map((line, index) => ({
+            id_material: line.querySelector(".material").value,
+            unit_material: line.querySelector(".unit").value,
+            quantity: line.querySelector(".quantity").value,
+            price: line.querySelector(".price").value,
+            currency_supplier: line.querySelector(".currency").value,
+            position: index + 1,
+        }));
+        message.textContent = "Saving…";
+        try {
+            const response = await fetch("{% url 'purchases:create_purchase_order' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
+                },
+                body: JSON.stringify({
+                    id_supplier: document.getElementById("supplier").value,
+                    estimated_delivery_date: document.getElementById("delivery-date").value,
+                    lines: lineItems,
+                }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Could not create the purchase order.");
+            message.textContent = result.message;
+            message.className = "text-sm text-green-700";
+            event.target.reset();
+            lines.replaceChildren();
+            addLine();
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "text-sm text-red-700";
+        }
+    });
+    addLine();
+</script>
+{% endblock %}
