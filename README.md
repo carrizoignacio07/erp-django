@@ -1,47 +1,46 @@
-# ERP Django
+# ERP System — Django
 
-Sistema ERP en desarrollo construido con Django. Actualmente incluye autenticación de usuarios y un dashboard con control de acceso por roles y módulos.
+An ERP system under development, built with Django. The current implementation includes user authentication and a dashboard with role-based access to modules.
 
-> ⚠️ **Proyecto en desarrollo**: la funcionalidad está incompleta y puede cambiar sin previo aviso.
+> **Development status:** The application is incomplete and its functionality may change.
 
-## Tecnologías
+## Technologies
 
 - Python 3.14
 - Django 6.1
-- SQLite (base de datos de desarrollo)
-- Tailwind CSS (vía CDN en las plantillas)
+- SQLite (development database)
+- Tailwind CSS (via CDN in templates)
 
-## Estructura del proyecto
+## Project structure
 
-```
+```text
 erp-django/
-├── erp_django/       # Configuración del proyecto (settings, urls, wsgi/asgi)
-├── users/            # Usuarios, roles y login/logout
-├── core/             # Dashboard y vistas principales
+├── erp_django/       # Project configuration (settings, URLs, WSGI/ASGI)
+├── users/            # Users, roles, login, and logout
+├── core/             # Dashboard and main views
 ├── manage.py
 └── db.sqlite3
 ```
 
-## Módulos previstos
+## Planned modules
 
-El dashboard contempla los siguientes módulos, cuyo acceso se define por rol:
+The dashboard includes the following planned modules, with access controlled by user roles:
 
-- Clientes
-- Proveedores
-- Materiales
-- Compras
-- Ventas
-- Inventario
-- Contabilidad
-- Reportes
+- Customers
+- Suppliers
+- Materials
+- Purchasing
+- Sales
+- Inventory
+- Accounting
+- Reports
 
-Cada módulo tiene tres niveles de permiso: `0` sin acceso, `1` solo lectura y `2` creación y modificación.
+Each module has three permission levels: `0` no access, `1` read-only, and `2` create and update.
 
-## Puesta en marcha
+## Getting started
 
-1. Clona el repositorio y entra en la carpeta del proyecto.
-
-2. Crea y activa un entorno virtual:
+1. Clone the repository and navigate to the project directory.
+2. Create and activate a virtual environment:
 
    ```bash
    python -m venv venv
@@ -49,49 +48,47 @@ Cada módulo tiene tres niveles de permiso: `0` sin acceso, `1` solo lectura y `
    # source venv/bin/activate # Linux / macOS
    ```
 
-3. Instala Django:
+3. Install Django:
 
    ```bash
    pip install django
    ```
 
-   > Si prefieres usar el entorno virtual ya incluido en el repositorio, basta con activarlo.
-
-4. Aplica las migraciones:
+4. Apply database migrations:
 
    ```bash
    python manage.py migrate
    ```
 
-5. Crea un superusuario para acceder al admin:
+5. Create an administrator account:
 
    ```bash
    python manage.py createsuperuser
    ```
 
-6. Inicia el servidor de desarrollo:
+6. Start the development server:
 
    ```bash
    python manage.py runserver
    ```
 
-La aplicación estará disponible en `http://127.0.0.1:8000/`.
+The application will be available at http://127.0.0.1:8000/.
 
-## Rutas principales
+## Main routes
 
-| Ruta          | Descripción                          |
-| ------------- | ------------------------------------ |
-| `/login/`     | Inicio de sesión                     |
-| `/logout/`    | Cierre de sesión                     |
-| `/dashboard/` | Panel principal (requiere login)     |
-| `/admin/`     | Administración de Django             |
+| Route | Description |
+|---|---|
+| `/login/` | Sign in |
+| `/logout/` | Sign out |
+| `/dashboard/` | Main dashboard (login required) |
+| `/admin/` | Django administration |
 
-## Estado actual
+## Current status
 
-- [x] Modelo de usuario personalizado
-- [x] Roles y permisos por módulo
-- [x] Login y logout
-- [x] Dashboard con módulos según permisos
-- [ ] Módulos funcionales (clientes, compras, ventas, etc.)
-- [ ] Registro de usuarios
-- [ ] Validaciones de permisos en las vistas de cada módulo
+- [x] Custom user model
+- [x] Roles and module permissions
+- [x] Login and logout
+- [x] Dashboard modules displayed according to permissions
+- [ ] Functional business modules (customers, purchasing, sales, etc.)
+- [ ] User registration
+- [ ] Permission validation in each module's views
